@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+  :root{
+    --bg:#0e1420; --panel:#161f30; --line:#2a3750;
+    --text:#e8edf6; --muted:#9aa8c0; --accent:#5b8def;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;
+       background:var(--bg);color:var(--text)}
+  nav{display:flex;justify-content:space-between;align-items:center;
+      gap:12px;padding:14px 22px;background:var(--panel);
+      border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .nav-links{display:flex;gap:8px;flex-wrap:wrap}
+  button{cursor:pointer;border:1px solid var(--line);background:#1d2a42;
+         color:var(--text);padding:8px 14px;border-radius:8px;font-size:14px}
+  button:hover{border-color:var(--accent)}
+  nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  main{max-width:860px;margin:26px auto;padding:0 18px}
+  .page{display:none}
+  .page.active{display:block}
+  .card{background:var(--panel);border:1px solid var(--line);
+        border-radius:12px;padding:18px 20px;margin-bottom:16px}
+  h1{font-size:24px} h2{font-size:17px;color:var(--muted);font-weight:400}
+  .modal-overlay{position:fixed;inset:0;background:rgba(5,9,18,.66);display:none;
+  align-items:center;justify-content:center;z-index:100}
+.modal-overlay.show{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:22px;width:340px;max-width:92vw}
+.modal h3{margin:0 0 12px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button.active{background:var(--accent);color:#fff}
+.modal label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+.modal input{width:100%;margin-top:5px;background:#0f1828;border:1px solid var(--line);
+  color:var(--text);padding:8px 10px;border-radius:8px;font-size:14px}
+.modal form button[type=submit]{width:100%;background:var(--accent);border:0;
+  color:#fff;padding:9px;border-radius:8px;margin-top:4px;cursor:pointer}
+.form-msg{font-size:12.5px;min-height:18px;margin:8px 0 0}
+.form-msg.err{color:#ff6b6b}.form-msg.ok{color:var(--ok)}
+.close-x{float:right;background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto}
+.sub{color:var(--muted);font-size:14px;font-weight:400;margin:6px 0 16px}
+.fld{display:block;font-size:13px;color:var(--muted);margin:12px 0}
+.fld input,.fld select{width:100%;margin-top:6px;background:#0f1828;
+  border:1px solid var(--line);color:var(--text);
+  padding:9px 11px;border-radius:8px;font-size:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-primary{background:var(--accent);border:0;color:#fff;padding:10px 18px;
+  border-radius:9px;cursor:pointer;font-size:14px}
+.btn-primary.big{width:100%;padding:12px;font-size:15px;margin-top:8px}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:#8fd8ff;
+  padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12.5px}
+.commit-box{background:#0a1020;border:1px solid var(--line);
+  border-radius:12px;padding:14px 16px;margin:14px 0}
+.commit-label{font-size:11.5px;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.commit-box code{display:block;font-family:monospace;font-size:12px;
+  word-break:break-all;color:#9fd8e8;margin-bottom:10px}
+.result-box{margin-top:18px;text-align:center;background:#0a1020;
+  border:1px solid var(--ok);border-radius:14px;padding:22px}
+.result-label{font-size:12px;color:var(--muted);letter-spacing:.1em}
+.result-num{font-size:44px;font-weight:800;color:var(--ok);margin:8px 0}
+.result-meta{font-size:13px;color:var(--muted)}
+.acts-row{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.evidence-card{margin-top:16px;text-align:left;background:#0f1828;
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ev-row{display:grid;grid-template-columns:110px 1fr auto;gap:10px;
+  align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}
+.ev-row:last-child{border-bottom:0}
+.ev-row span{color:var(--muted)}
+.ev-row code{font-family:monospace;word-break:break-all;color:#9fd8e8;font-size:11.5px}
+.mini-copy{background:transparent;border:1px solid var(--line);color:#8fd8ff;
+  border-radius:7px;padding:3px 9px;font-size:11px;cursor:pointer}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.verify-result{margin-top:16px;border-radius:12px;padding:14px 16px;font-size:14px}
+.verify-result.ok{background:rgba(52,201,142,.12);border:1px solid var(--ok);color:#9ff0cf}
+.verify-result.bad{background:rgba(255,107,107,.1);border:1px solid #ff6b6b;color:#ffb3b3}
+.verify-result .check-line{display:block;margin:4px 0}
+
+.h-item{background:#0f1828;border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px;margin-bottom:12px}
+.h-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.h-num{font-size:26px;font-weight:800}
+.h-badge{font-size:12px;padding:4px 11px;border-radius:999px;
+  border:1px solid var(--line);color:var(--muted)}
+.h-badge.ok{color:var(--ok);border-color:var(--ok);background:rgba(52,201,142,.1)}
+.h-meta{font-size:12.5px;color:var(--muted);margin:8px 0}
+.h-acts{display:flex;gap:8px;flex-wrap:wrap}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:16px;
+  padding:32px;text-align:center;color:var(--muted)}
+
+</style>
+
+    <title>Tạo số ngẫu nhiên có bằng chứng</title>
+</head>
+<body>
+    <nav>
+  <div class="nav-links">
+    <button data-go="gen" class="active">Tạo số</button>
+    <button data-go="verify">Xác minh</button>
+    <button data-go="history">Lịch sử</button>
+  </div>
+  <div id="accountArea"></div>
+</nav>
+
+<main>
+  <section class="page active" id="p-gen">
+  <div class="wrap">
+    <div class="card">
+      <h1>Tạo số ngẫu nhiên có bằng chứng</h1>
+      <p class="sub">Khóa cam kết trước khi quay, công bố seed sau khi có kết quả.</p>
+
+      <label class="fld">Khoảng gợi ý
+        <select id="preset">
+          <option value="1-10">1 – 10</option>
+          <option value="1-100" selected>1 – 100</option>
+          <option value="1-1000">1 – 1000</option>
+          <option value="1-1000000">1 – 1.000.000</option>
+          <option value="custom">Tùy chỉnh</option>
+        </select>
+      </label>
+
+      <div class="row2">
+        <label class="fld">Số nhỏ nhất <input id="minVal" type="number" value="1"></label>
+        <label class="fld">Số lớn nhất <input id="maxVal" type="number" value="100"></label>
+      </div>
+
+      <button class="btn-primary" id="btnInit">Khởi tạo phiên</button>
+
+      <div class="commit-box" id="commitBox" style="display:none">
+        <div class="commit-label">HASH CAM KẾT (commitHash)</div>
+        <code id="commitHashText"></code>
+        <button class="btn-ghost" id="btnCopyCommit">Sao chép hash</button>
+      </div>
+
+      <label class="fld">Client seed (để trống sẽ tự sinh)
+        <input id="clientSeed">
+      </label>
+
+      <button class="btn-primary big" id="btnGenerate" disabled>Tạo số ngẫu nhiên</button>
+
+      <div class="result-box" id="resultBox" style="display:none">
+        <div class="result-label">KẾT QUẢ</div>
+        <div class="result-num" id="resultNum">–</div>
+        <div class="result-meta" id="resultMeta"></div>
+        <div class="acts-row">
+  <button class="btn-ghost" id="btnShowEvidence">Xem bằng chứng</button>
+  <button class="btn-ghost" id="btnCopyLink">Sao chép liên kết chia sẻ</button>
+</div>
+
+<div class="evidence-card" id="evidenceCard" style="display:none">
+  <div class="ev-row"><span>commitHash</span><code id="evCommit"></code><button class="mini-copy" data-k="commitHash">Sao chép</button></div>
+  <div class="ev-row"><span>serverSeed</span><code id="evSeed"></code><button class="mini-copy" data-k="serverSeed">Sao chép</button></div>
+  <div class="ev-row"><span>clientSeed</span><code id="evClient"></code><button class="mini-copy" data-k="clientSeed">Sao chép</button></div>
+  <div class="ev-row"><span>digest</span><code id="evDigest"></code><button class="mini-copy" data-k="digest">Sao chép</button></div>
+  <div class="ev-row"><span>nonce</span><code id="evNonce"></code></div>
+  <div class="ev-row"><span>kết quả</span><code id="evResult"></code></div>
+  <div class="ev-row"><span>thời gian</span><code id="evTime"></code></div>
+</div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+  <section class="page" id="p-verify">
+  <div class="wrap">
+    <div class="card">
+      <h1>Xác minh bằng chứng</h1>
+      <p class="sub">Mở liên kết chia sẻ là các ô tự điền; hoặc nhập tay đủ trường rồi bấm xác minh.</p>
+
+      <div class="grid2">
+        <label class="fld">Mã phiên <input id="vId"></label>
+        <label class="fld">Min <input id="vMin" type="number"></label>
+        <label class="fld">Max <input id="vMax" type="number"></label>
+        <label class="fld">Kết quả khai báo <input id="vResult" type="number"></label>
+        <label class="fld">Nonce <input id="vNonce" type="number" value="0"></label>
+        <label class="fld">Client seed <input id="vClient"></label>
+        <label class="fld">Server seed <input id="vSeed"></label>
+        <label class="fld">Commit hash <input id="vCommit"></label>
+      </div>
+
+      <button class="btn-primary big" id="btnVerify">Xác minh bằng chứng</button>
+
+      <div class="verify-result" id="verifyResult" style="display:none"></div>
+    </div>
+  </div>
+</section>
+
+  <section class="page" id="p-history">
+  <div class="wrap">
+    <div class="card">
+      <h1>Lịch sử của bạn</h1>
+      <p class="sub">Toàn bộ kết quả đã hoàn tất, mới nhất trước. Mở một phiên để xem bằng chứng và chia sẻ.</p>
+      <div class="h-head">
+        <span id="historyCount">0 kết quả</span>
+        <button class="btn-ghost" data-go="gen">Tạo số mới →</button>
+      </div>
+      <div id="historyList"></div>
+      <div class="empty" id="historyEmpty">Chưa có phiên nào. Tạo số ở trang Tạo số.</div>
+    </div>
+  </div>
+</section>
+
+
+
+</main>
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="close-x" id="authClose">×</button>
+    <h3>Tài khoản</h3>
+    <div class="tabs">
+      <button class="active" data-tab="login">Đăng nhập</button>
+      <button data-tab="register">Đăng ký</button>
+    </div>
+
+    <form id="loginForm">
+      <label>Tên đăng nhập<input id="loginName" autocomplete="username"></label>
+      <label>Mật khẩu<input id="loginPass" type="password"></label>
+      <button type="submit">Đăng nhập</button>
+      <p class="form-msg" id="loginMsg"></p>
+    </form>
+
+    <form id="registerForm" style="display:none">
+      <label>Tên đăng nhập<input id="regName"></label>
+      <label>Mật khẩu<input id="regPass" type="password"></label>
+      <label>Nhập lại mật khẩu<input id="regPass2" type="password"></label>
+      <button type="submit">Đăng ký</button>
+      <p class="form-msg" id="regMsg"></p>
+    </form>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+  async function sha256Bytes(text){
+    const buf = await crypto.subtle.digest(
+      'SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)];
+  }
+
+  function toHex(bytes){
+    return bytes.map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  async function sha256Hex(text){
+    return toHex(await sha256Bytes(text));
+  }
+
+  function randHex(n){
+    const c = crypto.getRandomValues(new Uint8Array(n));
+    return [...c].map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  async function hmacHex(key, msg){
+    const enc = new TextEncoder();
+    const k = await crypto.subtle.importKey(
+      'raw', enc.encode(key),
+      { name:'HMAC', hash:'SHA-256' }, false, ['sign']);
+    const sig = await crypto.subtle.sign('HMAC', k, enc.encode(msg));
+    return toHex([...new Uint8Array(sig)]);
+  }
+const LS_USERS = 'vrand_users_v1', LS_SESSION = 'vrand_session_v1';
+let users = JSON.parse(localStorage.getItem(LS_USERS) || '{}');
+let sessionName = localStorage.getItem(LS_SESSION) || null;
+
+function saveUsers(){
+  localStorage.setItem(LS_USERS, JSON.stringify(users));
+}
+
+const gen = { serverSeed:null, commitHash:null, clientSeed:'', min:1, max:100 };
+
+$('preset').onchange = () => {
+  if($('preset').value !== 'custom'){
+    const [mn, mx] = $('preset').value.split('-').map(Number);
+    $('minVal').value = mn;
+    $('maxVal').value = mx;
+  }
+};
+
+async function initSession(){
+  const mn = parseInt($('minVal').value, 10);
+  const mx = parseInt($('maxVal').value, 10);
+  if(isNaN(mn) || isNaN(mx) || mn >= mx){
+    alert('Nhập khoảng hợp lệ: nhỏ nhất < lớn nhất.');
+    return;
+  }
+  gen.min = mn;
+  gen.max = mx;
+  gen.serverSeed = randHex(32);                                  // kín, ẩn
+  gen.commitHash = await sha256Hex('commit::' + gen.serverSeed); // công bố
+  gen.clientSeed = $('clientSeed').value.trim() || randHex(16);
+  $('clientSeed').value = gen.clientSeed;
+
+  $('commitBox').style.display = 'block';
+  $('commitHashText').textContent = gen.commitHash;
+  $('resultBox').style.display = 'none';
+  $('evidenceCard').style.display = 'none';
+  $('btnGenerate').disabled = false;
+}
+$('btnInit').onclick = initSession;
+
+$('btnCopyCommit').onclick = async () => {
+  try{
+    await navigator.clipboard.writeText(gen.commitHash);
+    alert('Đã sao chép hash cam kết.');
+  }catch(e){ alert('Bôi đen đoạn hash để sao chép thủ công.'); }
+};
+
+async function sampleResult(seed, client, nonce, mn, mx){
+  const digest = await hmacHex(seed, client + ':' + nonce);
+  const range  = BigInt(mx - mn + 1);
+  const bound  = (2n ** 256n / range) * range;   // bỏ vùng dư của 2^256
+  const v = BigInt('0x' + digest);
+  if(v < bound){
+    return { digest, result: mn + Number(v % range), nonce };
+  }
+  // v nằm trong vùng thừa → tăng nonce, băm lại (gần như không xảy ra)
+  return sampleResult(seed, client, nonce + 1, mn, mx);
+}
+
+let lastEntry = null;
+
+$('btnGenerate').onclick = async () => {
+  if(!gen.serverSeed){
+    alert('Hãy bấm Khởi tạo phiên trước khi tạo số.');
+    return;
+  }
+  const r = await sampleResult(gen.serverSeed, gen.clientSeed, 0, gen.min, gen.max);
+
+  lastEntry = {
+    id: randHex(8),
+    min: gen.min,
+    max: gen.max,
+    result: r.result,
+    nonce: r.nonce,
+    digest: r.digest,
+    clientSeed: gen.clientSeed,
+    serverSeed: gen.serverSeed,
+    commitHash: gen.commitHash,
+    createdAt: new Date().toISOString(),
+    verified: false
+  };
+    historyArr.unshift(lastEntry);
+    saveHistory();
+    renderHistory();        // vẽ lại danh sách ngay, không cần F5
+
+  $('resultBox').style.display = 'block';
+  $('resultNum').textContent = r.result;
+  $('resultMeta').textContent =
+    'Khoảng ' + gen.min + ' → ' + gen.max +
+    ' · Nonce ' + r.nonce + ' · Mã phiên ' + lastEntry.id;
+  $('btnGenerate').disabled = true;   // mỗi cam kết chỉ quay một lần
+};
+  function buildVerifyLink(e){
+  const p = new URLSearchParams({
+    id:e.id, min:e.min, max:e.max, result:e.result, nonce:e.nonce,
+    client:e.clientSeed, seed:e.serverSeed, hash:e.commitHash
+  });
+  return location.origin + location.pathname + '#verify?' + p;
+}
+
+$('btnShowEvidence').onclick = () => {
+  if(!lastEntry){ alert('Chưa có kết quả. Hãy tạo số trước.'); return; }
+  const e = lastEntry;
+  $('evCommit').textContent  = e.commitHash;
+  $('evSeed').textContent    = e.serverSeed;
+  $('evClient').textContent  = e.clientSeed;
+  $('evDigest').textContent  = e.digest;
+  $('evNonce').textContent   = e.nonce;
+  $('evResult').textContent   = e.result + ' (' + e.min + ' → ' + e.max + ')';
+  $('evTime').textContent    = new Date(e.createdAt).toLocaleString('vi-VN');
+  $('evidenceCard').style.display = 'block';
+};
+
+$('btnCopyLink').onclick = async () => {
+  if(!lastEntry){ alert('Chưa có kết quả. Hãy tạo số trước.'); return; }
+  const link = buildVerifyLink(lastEntry);
+  try{
+    await navigator.clipboard.writeText(link);
+    alert('Đã sao chép liên kết xác minh.');
+  }catch(e){ prompt('Copy liên kết:', link); }
+};
+
+document.querySelectorAll('.mini-copy').forEach(b => b.onclick = async () => {
+  const map = {
+    commitHash:lastEntry.commitHash,
+    serverSeed:lastEntry.serverSeed,
+    clientSeed:lastEntry.clientSeed,
+    digest:lastEntry.digest
+  };
+  try{ await navigator.clipboard.writeText(map[b.dataset.k]); alert('Đã sao chép.'); }catch(e){}
+});
+function parseQuery(){
+  const qs = location.hash.split('?')[1] || '';
+  return Object.fromEntries(new URLSearchParams(qs));
+}
+
+function fillVerify(q){
+  if(q.id)    $('vId').value    = q.id;
+  if(q.min)   $('vMin').value   = q.min;
+  if(q.max)   $('vMax').value   = q.max;
+  if(q.result)$('vResult').value = q.result;
+  if(q.nonce) $('vNonce').value  = q.nonce;
+  if(q.client)$('vClient').value = q.client;
+  if(q.seed)  $('vSeed').value   = q.seed;
+  if(q.hash)  $('vCommit').value = q.hash;
+}
+
+function checkLine(label, ok){
+  return '<span class="check-line">' + (ok ? '✅' : '❌') + ' ' + label + '</span>';
+}
+function showVerify(kind, html){
+  const box = $('verifyResult');
+  box.style.display = 'block';
+  box.className = 'verify-result ' + kind;
+  box.innerHTML = html;
+}
+
+async function runVerify(){
+  const seed     = $('vSeed').value.trim();
+  const commit   = $('vCommit').value.trim();
+  const client   = $('vClient').value.trim();
+  const nonce    = parseInt($('vNonce').value || '0', 10);
+  const mn       = parseInt($('vMin').value, 10);
+  const mx       = parseInt($('vMax').value, 10);
+  const reported = parseInt($('vResult').value, 10);
+
+  if(!seed || !commit || !client){
+    showVerify('bad', 'Thiếu server seed, client seed hoặc commit hash.');
+    return;
+  }
+  if(isNaN(mn) || isNaN(mx) || isNaN(reported)){
+    showVerify('bad', 'Khoảng và kết quả phải là số.');
+    return;
+  }
+
+  const commitOk = await sha256Hex('commit::' + seed) === commit;
+  const r = await sampleResult(seed, client, nonce, mn, mx);
+  const resultOk = r.result === reported;
+  const nonceOk  = r.nonce === nonce;
+  const valid = commitOk && resultOk && nonceOk;
+
+  if(valid){
+    showVerify('ok',
+      'Bằng chứng hợp lệ · Kết quả tái lập: <b>' + r.result + '</b><br>' +
+      checkLine('Cam kết khớp seed', commitOk) +
+      checkLine('Kết quả khớp (' + mn + ' → ' + mx + ')', resultOk) +
+      checkLine('Nonce khớp', nonceOk));
+      const h = historyArr.find(x => x.id === $('vId').value.trim());
+      if(h) h.verified = true;
+      saveHistory();
+      renderHistory();
+
+  }else{
+    showVerify('bad',
+      'Bằng chứng KHÔNG hợp lệ:<br>' +
+      checkLine('Cam kết khớp seed', commitOk) +
+      checkLine('Kết quả tái lập đúng', resultOk) +
+      checkLine('Nonce khớp', nonceOk));
+  }
+}
+
+$('btnVerify').onclick = runVerify;
+
+// Mở thẳng link chia sẻ (#verify?…) thì tự điền
+window.addEventListener('hashchange', () => {
+  if(location.hash.indexOf('#verify?') === 0) fillVerify(parseQuery());
+});
+fillVerify(parseQuery());
+
+const LS_GUEST = 'vrand_guest_history_v1';
+let guestHistory = JSON.parse(localStorage.getItem(LS_GUEST) || '[]');
+let historyArr = [];
+
+function loadHistoryForCurrentUser(){
+  historyArr = (sessionName && users[sessionName] && users[sessionName].history)
+    ? users[sessionName].history
+    : guestHistory;
+}
+
+function saveHistory(){
+  if(sessionName && users[sessionName]){
+    users[sessionName].history = historyArr;
+    saveUsers();
+  }else{
+    guestHistory = historyArr;
+    localStorage.setItem(LS_GUEST, JSON.stringify(historyArr));
+  }
+}
+
+function renderHistory(){
+  const box = $('historyList');
+  box.innerHTML = '';
+  $('historyCount').textContent = historyArr.length + ' kết quả';
+  $('historyEmpty').style.display = historyArr.length ? 'none' : 'block';
+
+  historyArr.forEach(e => {
+    const badge = e.verified
+      ? '<span class="h-badge ok">✓ Đã xác minh hợp lệ</span>'
+      : '<span class="h-badge">Chưa xác minh</span>';
+
+    const item = document.createElement('div');
+    item.className = 'h-item';
+    item.innerHTML =
+      '<div class="h-date">' + new Date(e.createdAt).toLocaleString('vi-VN') + '</div>' +
+      '<div class="h-top"><span class="h-title">Kết quả ' + e.result + '</span>' + badge + '</div>' +
+      '<div class="h-meta">Khoảng ' + e.min + ' → ' + e.max + ' · Nonce ' + e.nonce + '</div>' +
+      '<div class="h-acts">' +
+        '<button class="btn-ghost" data-act="verify" data-id="' + e.id + '">Xem bằng chứng & chia sẻ →</button>' +
+      '</div>';
+    box.appendChild(item);
+  });
+
+  box.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+    const e = historyArr.find(x => x.id === b.dataset.id);
+    if(!e) return;
+    if(b.dataset.act === 'verify'){
+      fillVerify({ id:e.id, min:e.min, max:e.max, result:e.result, nonce:e.nonce,
+                   client:e.clientSeed, seed:e.serverSeed, hash:e.commitHash });
+      show('verify');
+    }
+  });
+
+  box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+}
+
+
+function renderAccount(){
+  const area = $('accountArea');
+  if(sessionName){
+    area.innerHTML =
+      '<span style="color:var(--muted);font-size:13px">Xin chào, <b style="color:var(--text)">' +
+      sessionName + '</b></span> <button id="btnLogout">Đăng xuất</button>';
+    $('btnLogout').onclick = () => {
+    sessionName = null;
+    localStorage.removeItem(LS_SESSION);
+    loadHistoryForCurrentUser();
+    renderAccount();
+    renderHistory();
+    show('gen');
+};
+
+    
+  } else {
+    area.innerHTML = '<button id="btnLogin">Đăng nhập</button>';
+    $('btnLogin').onclick = ()=>openAuth('login');
+  }
+}
+
+function openAuth(tab){
+  $('authModal').classList.add('show');
+  switchTab(tab || 'login');
+}
+function closeAuth(){ $('authModal').classList.remove('show'); }
+function switchTab(t){
+  document.querySelectorAll('[data-tab]').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === t));
+  $('loginForm').style.display   = t === 'login'   ? 'block' : 'none';
+  $('registerForm').style.display = t === 'register' ? 'block' : 'none';
+}
+document.querySelectorAll('[data-tab]').forEach(b =>
+  b.onclick = ()=>switchTab(b.dataset.tab));
+$('authClose').onclick = closeAuth;
+$('authModal').onclick = e => { if(e.target === $('authModal')) closeAuth(); };
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('loginName').value.trim();
+  const pw   = $('loginPass').value;
+  const u = users[name];
+  if(!u){ $('loginMsg').textContent = 'Tài khoản chưa tồn tại.';
+          $('loginMsg').className = 'form-msg err'; return; }
+  const ok = await sha256Hex(u.salt + ':' + pw) === u.pass;
+  if(!ok){ $('loginMsg').textContent = 'Sai mật khẩu.';
+           $('loginMsg').className = 'form-msg err'; return; }
+  sessionName = name;
+  localStorage.setItem(LS_SESSION, name);
+  loadHistoryForCurrentUser();
+  renderHistory();
+  $('loginMsg').textContent = 'Đăng nhập thành công.';
+  $('loginMsg').className = 'form-msg ok';
+  setTimeout(() => { closeAuth(); renderAccount(); }, 400);
+};
+
+$('registerForm').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('regName').value.trim();
+  const pw   = $('regPass').value;
+  const pw2  = $('regPass2').value;
+  if(name.length < 3){ $('regMsg').textContent = 'Tên tối thiểu 3 ký tự.';
+                       $('regMsg').className = 'form-msg err'; return; }
+  if(pw.length < 4){ $('regMsg').textContent = 'Mật khẩu tối thiểu 4 ký tự.';
+                     $('regMsg').className = 'form-msg err'; return; }
+  if(pw !== pw2){ $('regMsg').textContent = 'Mật khẩu nhập lại không khớp.';
+                  $('regMsg').className = 'form-msg err'; return; }
+  if(users[name]){ $('regMsg').textContent = 'Tên đã được dùng.';
+                   $('regMsg').className = 'form-msg err'; return; }
+  const salt = randHex(8);
+  users[name] = { salt, pass: await sha256Hex(salt + ':' + pw), history: [] };
+  saveUsers();
+  $('regMsg').textContent = 'Đã tạo tài khoản. Hãy đăng nhập.';
+  $('regMsg').className = 'form-msg ok';
+  setTimeout(()=>switchTab('login'), 500);
+};
+
+  const pages = ['gen', 'verify', 'history'];
+
+  function show(p){
+    pages.forEach(x =>
+      document.getElementById('p-' + x)
+        .classList.toggle('active', x === p));
+    document.querySelectorAll('[data-go]').forEach(b =>
+      b.classList.toggle('active', b.dataset.go === p));
+  }
+
+  document.querySelectorAll('[data-go]').forEach(b =>
+    b.onclick = () => show(b.dataset.go));
+loadHistoryForCurrentUser();
+renderAccount();
+renderHistory();
+
+</script>
+
+</body>
+</html>
